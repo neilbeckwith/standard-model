@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Standard Model of Particle Physics</title>
+<meta name="description" content="Interactive visualization of the Standard Model of particle physics: fermions, bosons, forces, composite particles, decays, and a logarithmic mass comparison.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>The Standard Model of Particle Physics</h1>
+  <p class="subtitle">The seventeen fundamental particles, the three forces they feel, and how they fit together.
+  Values are from the Particle Data Group (PDG 2024).</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Controls">
+    <div class="control-group">
+      <label for="search">Search</label>
+      <input type="search" id="search" placeholder="e.g. top, neutrino, W" autocomplete="off">
+    </div>
+    <div class="control-group" role="group" aria-label="Filter by family">
+      <span class="control-label">Family</span>
+      <div class="btn-row" id="family-filters">
+        <button type="button" data-filter="family" data-value="all" class="active" aria-pressed="true">All</button>
+        <button type="button" data-filter="family" data-value="quark" aria-pressed="false">Quarks</button>
+        <button type="button" data-filter="family" data-value="lepton" aria-pressed="false">Leptons</button>
+        <button type="button" data-filter="family" data-value="boson" aria-pressed="false">Bosons</button>
+      </div>
+    </div>
+    <div class="control-group" role="group" aria-label="Filter by generation">
+      <span class="control-label">Generation</span>
+      <div class="btn-row" id="generation-filters">
+        <button type="button" data-filter="generation" data-value="all" class="active" aria-pressed="true">All</button>
+        <button type="button" data-filter="generation" data-value="1" aria-pressed="false">1st</button>
+        <button type="button" data-filter="generation" data-value="2" aria-pressed="false">2nd</button>
+        <button type="button" data-filter="generation" data-value="3" aria-pressed="false">3rd</button>
+      </div>
+    </div>
+    <div class="control-group" role="group" aria-label="Filter by force">
+      <span class="control-label">Feels the force</span>
+      <div class="btn-row" id="force-filters">
+        <button type="button" data-filter="force" data-value="all" class="active" aria-pressed="true">All</button>
+        <button type="button" data-filter="force" data-value="strong" aria-pressed="false">Strong</button>
+        <button type="button" data-filter="force" data-value="electromagnetic" aria-pressed="false">Electromagnetic</button>
+        <button type="button" data-filter="force" data-value="weak" aria-pressed="false">Weak</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">View</span>
+      <div class="btn-row">
+        <button type="button" id="view-table" class="active" aria-pressed="true">Particle table</button>
+        <button type="button" id="view-mass" aria-pressed="false">Mass comparison</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="table-view" aria-label="Particle table">
+    <div class="table-wrap">
+      <div class="sm-grid" id="sm-grid" role="list" aria-label="Standard Model particles">
+        <!-- Filled by app.js -->
+      </div>
+    </div>
+    <p class="hint">Click any particle for its properties, interactions, and a plain-language description.
+    Use arrow keys to move between particles, Enter to open one.</p>
+  </section>
+
+  <section id="mass-view" hidden aria-label="Logarithmic mass comparison">
+    <h2>Mass comparison (logarithmic scale)</h2>
+    <p>Particle masses span more than eleven orders of magnitude, from neutrinos below 1 eV to the
+    top quark at 173 GeV. Each bar is proportional to log&#8321;&#8320;(mass in eV). Neutrino bars use
+    the current experimental upper limits (marked &lt;). The photon and gluon are massless, so they
+    do not appear on a logarithmic scale.</p>
+    <div id="mass-chart" role="img" aria-label="Bar chart of particle masses on a logarithmic scale"></div>
+  </section>
+
+  <section id="detail" class="detail" aria-live="polite" aria-label="Particle detail">
+    <p class="detail-empty">Select a particle to see its details here.</p>
+  </section>
+
+  <section class="info" aria-label="Interactions">
+    <h2>The forces</h2>
+    <ul>
+      <li><strong>Strong force</strong> — felt by quarks and gluons, the particles that carry colour charge. It binds quarks into protons, neutrons, and mesons. Mediated by the gluon.</li>
+      <li><strong>Electromagnetic force</strong> — felt by every electrically charged particle: all quarks, the electron, muon, and tau, and the W boson. Neutrinos, the Z, the Higgs, the photon, and the gluon do not feel it. Mediated by the photon.</li>
+      <li><strong>Weak force</strong> — felt by all fermions, the W and Z bosons, and the Higgs. It is the only force that can change one flavour of quark or lepton into another, which is why particles decay. Mediated by the W and Z bosons. The photon and gluon do not feel it.</li>
+      <li><strong>Gravity</strong> — not part of the Standard Model. No quantum theory of gravity is included, and the hypothetical graviton is not a Standard Model particle.</li>
+    </ul>
+  </section>
+
+  <section class="info" aria-label="Composite particles">
+    <h2>Composite particles</h2>
+    <p>Quarks are never seen alone: they are bound by the strong force into hadrons. Baryons are made of three quarks; mesons are a quark and an antiquark.</p>
+    <div class="composite-grid" id="composite-grid"><!-- Filled by app.js --></div>
+  </section>
+
+  <section class="info" aria-label="Decay examples">
+    <h2>Decay examples</h2>
+    <div class="decay-grid">
+      <article class="decay-card">
+        <h3>Muon decay</h3>
+        <p class="decay-eq">&#956;&#8315; &rarr; e&#8315; + &#957;&#8336;<sub>e</sub> + &#957;<sub>&#956;</sub></p>
+        <p>A muon decays, via the weak force, into an electron, an electron antineutrino, and a muon neutrino.
+        The mean lifetime is 2.2 microseconds. Charge is conserved (&#8722;1 on both sides) and lepton number is conserved for each generation.</p>
+      </article>
+      <article class="decay-card">
+        <h3>Top quark decay</h3>
+        <p class="decay-eq">t &rarr; W&#8314; + b</p>
+        <p>The top quark decays, via the weak force, into a W boson and a bottom quark, in nearly 100% of cases.
+        It is so heavy that it decays in about 5 &times; 10<sup>&#8722;25</sup> seconds, before it can form a hadron, so it is the only quark observed as a bare quark.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="info" aria-label="Sources">
+    <h2>Sources</h2>
+    <ul>
+      <li>Particle Data Group (PDG), <em>Review of Particle Physics</em>, Physical Review D 110, 030001 (2024). Particle masses, charges, spins, and lifetimes: <a href="https://pdg.lbl.gov/">pdg.lbl.gov</a>.</li>
+      <li>CERN, <em>The Standard Model</em>: <a href="https://home.cern/science/physics/standard-model">home.cern/science/physics/standard-model</a>.</li>
+      <li>Neutrino mass limits: KATRIN Collaboration, <em>Direct neutrino-mass measurement</em>, and PDG 2024 (electron neutrino &lt; 0.45 eV; muon neutrino &lt; 0.19 MeV; tau neutrino &lt; 18.2 MeV).</li>
+    </ul>
+    <p class="note">Quark masses are the PDG &#9248;&#772;&#777; (MS-bar) masses at 2 GeV for the light quarks, and the running masses for charm (1.27 GeV) and bottom (4.18 GeV); the top quark mass is the PDG direct-measurement value (172.57 GeV). Neutrino masses are experimental upper limits, not measured values.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built as a self-contained static site. No external scripts, fonts, or network requests.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
