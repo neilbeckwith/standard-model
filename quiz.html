@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Standard Model Quiz</title>
+    <style>
+      :root {
+        --bg: #0a0d16;
+        --panel: #141927;
+        --panel-edge: #262e45;
+        --ink: #eef1f8;
+        --muted: #9aa5c0;
+        --accent: #f2b544;
+        --accent-ink: #1a1405;
+        --good: #3ecf8e;
+        --good-bg: rgba(62, 207, 142, 0.13);
+        --bad: #f26d6d;
+        --bad-bg: rgba(242, 109, 109, 0.13);
+        --option-bg: #1a2033;
+        --option-hover: #222a42;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 28px 18px 48px;
+      }
+      h1 {
+        font-size: 1.65rem;
+        line-height: 1.2;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        color: var(--muted);
+        margin: 0 0 26px;
+        font-size: 1rem;
+      }
+
+      /* Status row: progress + score */
+      .status {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+      }
+      .status .qcount { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .status .score { font-weight: 700; font-variant-numeric: tabular-nums; }
+      .status .score span { color: var(--accent); }
+      .track {
+        height: 8px;
+        border-radius: 99px;
+        background: var(--panel-edge);
+        overflow: hidden;
+        margin-bottom: 26px;
+      }
+      .track .fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track .fill { transition: none; }
+      }
+
+      .question {
+        font-size: 1.3rem;
+        font-weight: 650;
+        line-height: 1.35;
+        margin: 0 0 20px;
+      }
+      .options {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .option {
+        width: 100%;
+        min-height: 58px;
+        text-align: left;
+        font: inherit;
+        font-size: 1.05rem;
+        color: var(--ink);
+        background: var(--option-bg);
+        border: 2px solid var(--panel-edge);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .option .letter {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1.5px solid var(--panel-edge);
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .option:not(:disabled):hover { background: var(--option-hover); border-color: #39466a; }
+      .option:not(:disabled):focus-visible,
+      .btn:focus-visible, a.explore:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .option:disabled { cursor: default; opacity: 0.55; }
+      .option.is-correct {
+        opacity: 1;
+        border-color: var(--good);
+        background: var(--good-bg);
+      }
+      .option.is-correct .letter { border-color: var(--good); color: var(--good); }
+      .option.is-wrong {
+        opacity: 1;
+        border-color: var(--bad);
+        background: var(--bad-bg);
+      }
+      .option.is-wrong .letter { border-color: var(--bad); color: var(--bad); }
+      .option .mark {
+        margin-left: auto;
+        flex: 0 0 auto;
+        font-weight: 800;
+        font-size: 1.1rem;
+      }
+      .option.is-correct .mark { color: var(--good); }
+      .option.is-wrong .mark { color: var(--bad); }
+
+      .feedback {
+        margin-top: 20px;
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        background: var(--panel);
+        border: 1px solid var(--panel-edge);
+      }
+      .feedback .verdict { font-weight: 750; margin: 0 0 4px; font-size: 1.05rem; }
+      .feedback .verdict.good { color: var(--good); }
+      .feedback .verdict.bad { color: var(--bad); }
+      .feedback p.expl { margin: 0; color: #cdd5e8; }
+      [hidden] { display: none !important; }
+
+      .actions { margin-top: 22px; }
+      .btn {
+        width: 100%;
+        min-height: 56px;
+        font: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        border: none;
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--accent-ink);
+        padding: 14px 20px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn:active { transform: translateY(1px); }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active { transform: none; }
+      }
+
+      /* Results */
+      .results { text-align: center; padding-top: 18px; }
+      .results .big-score {
+        font-size: 4.2rem;
+        font-weight: 800;
+        line-height: 1;
+        margin: 10px 0 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .results .big-score small { font-size: 1.6rem; color: var(--muted); font-weight: 600; }
+      .results .out-of { color: var(--muted); margin: 0 0 14px; }
+      .results .message { font-size: 1.15rem; margin: 0 auto 30px; max-width: 42ch; }
+      .results .actions { display: grid; gap: 14px; max-width: 420px; margin: 0 auto; }
+      a.explore {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 14px 20px;
+        border-radius: var(--radius);
+        border: 2px solid var(--panel-edge);
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 650;
+        font-size: 1.05rem;
+        background: var(--panel);
+      }
+      a.explore:hover { border-color: #39466a; background: var(--option-hover); }
+      .footer-note {
+        margin-top: 34px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Standard Model Quiz</h1>
+      <p class="lede">Ten questions on the particles and forces of the Standard Model. Values from PDG 2024.</p>
+
+      <!-- Quiz view -->
+      <section id="quiz-view" aria-label="Quiz">
+        <div class="status">
+          <span class="qcount" id="qcount">Question 1 of 10</span>
+          <span class="score">Score: <span id="score">0</span></span>
+        </div>
+        <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="track">
+          <div class="fill" id="fill"></div>
+        </div>
+
+        <h2 class="question" id="question-text"></h2>
+        <ul class="options" id="options"></ul>
+
+        <div class="feedback" id="feedback" hidden aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p class="expl" id="explanation"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="next-btn" type="button" hidden>Next question</button>
+        </div>
+      </section>
+
+      <!-- Results view -->
+      <section id="results-view" class="results" hidden aria-label="Results">
+        <p class="out-of" style="margin:0;">Final score</p>
+        <p class="big-score"><span id="final-score">0</span><small> / 10</small></p>
+        <p class="message" id="final-message"></p>
+        <div class="actions">
+          <button class="btn" id="again-btn" type="button">Play again</button>
+          <a class="explore" href="https://neilbeckwith.github.io/standard-model/" target="_blank" rel="noopener">Explore the full particle table</a>
+        </div>
+      </section>
+
+      <p class="footer-note">Answer options are shuffled each time you play.</p>
+    </main>
+
+    <script>
+      var QUESTIONS = [
+        {
+          q: "Which is the heaviest fundamental particle?",
+          options: ["Higgs boson (125.20 GeV)", "Top quark (172.57 GeV)", "Z boson (91.1876 GeV)", "Bottom quark (4.18 GeV)"],
+          correct: "Top quark (172.57 GeV)",
+          explanation: "The top quark, at 172.57 GeV, is about as massive as a tungsten atom and heavier than the Higgs boson at 125.20 GeV."
+        },
+        {
+          q: "What quarks make up a proton?",
+          options: ["up, up, down", "up, down, down", "up, up, strange", "down, down, up"],
+          correct: "up, up, down",
+          explanation: "A proton is two up quarks (+2/3 each) and one down quark (-1/3), giving a total charge of +1."
+        },
+        {
+          q: "Which particle carries the strong force?",
+          options: ["Photon", "Gluon", "W boson", "Higgs boson"],
+          correct: "Gluon",
+          explanation: "Gluons carry the strong force between quarks. The photon carries electromagnetism, the W and Z carry the weak force."
+        },
+        {
+          q: "Which particle has spin 0?",
+          options: ["Photon", "Electron", "Higgs boson", "Z boson"],
+          correct: "Higgs boson",
+          explanation: "The Higgs is the only spin-0 particle in the Standard Model. Photons and the W and Z have spin 1, fermions have spin 1/2."
+        },
+        {
+          q: "Which lepton was discovered first?",
+          options: ["Electron (1897)", "Muon (1936)", "Tau (1975)", "Tau neutrino (2000)"],
+          correct: "Electron (1897)",
+          explanation: "J. J. Thomson discovered the electron in 1897 in cathode rays, decades before the muon turned up in cosmic rays in 1936."
+        },
+        {
+          q: "What is the electric charge of a down quark?",
+          options: ["+2/3", "-1/3", "-1", "0"],
+          correct: "-1/3",
+          explanation: "Down-type quarks (down, strange, bottom) carry -1/3; up-type quarks (up, charm, top) carry +2/3."
+        },
+        {
+          q: "Which of these is its own antiparticle?",
+          options: ["Electron", "Photon", "Muon", "Up quark"],
+          correct: "Photon",
+          explanation: "The photon is its own antiparticle. The electron's antiparticle is the positron, the muon's is the anti-muon."
+        },
+        {
+          q: "Which force does the photon feel?",
+          options: ["Strong", "Electromagnetic", "Weak", "None, it carries the electromagnetic force but feels none"],
+          correct: "None, it carries the electromagnetic force but feels none",
+          explanation: "The photon carries the electromagnetic force but is electrically neutral, so it feels no force itself."
+        },
+        {
+          q: "What is the mass of the electron?",
+          options: ["0.511 MeV", "105.66 MeV", "1.27 GeV", "0.511 GeV"],
+          correct: "0.511 MeV",
+          explanation: "The electron is 0.511 MeV. 105.66 MeV is the muon, about 200 times heavier."
+        },
+        {
+          q: "Which quark was discovered in 1974 as the J/psi particle?",
+          options: ["Charm quark", "Strange quark", "Bottom quark", "Top quark"],
+          correct: "Charm quark",
+          explanation: "The J/psi meson, found at SLAC and Brookhaven in 1974, revealed the charm quark and confirmed the quark model."
+        }
+      ];
+
+      var LETTERS = ["A", "B", "C", "D"];
+      var current = 0;
+      var score = 0;
+      var answered = false;
+      var shuffledOptions = [];
+
+      var quizView = document.getElementById("quiz-view");
+      var resultsView = document.getElementById("results-view");
+      var qcountEl = document.getElementById("qcount");
+      var scoreEl = document.getElementById("score");
+      var trackEl = document.getElementById("track");
+      var fillEl = document.getElementById("fill");
+      var questionEl = document.getElementById("question-text");
+      var optionsEl = document.getElementById("options");
+      var feedbackEl = document.getElementById("feedback");
+      var verdictEl = document.getElementById("verdict");
+      var explanationEl = document.getElementById("explanation");
+      var nextBtn = document.getElementById("next-btn");
+      var againBtn = document.getElementById("again-btn");
+      var finalScoreEl = document.getElementById("final-score");
+      var finalMessageEl = document.getElementById("final-message");
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function startQuiz() {
+        current = 0;
+        score = 0;
+        scoreEl.textContent = "0";
+        resultsView.hidden = true;
+        quizView.hidden = false;
+        showQuestion();
+      }
+
+      function showQuestion() {
+        answered = false;
+        var item = QUESTIONS[current];
+        shuffledOptions = shuffle(item.options);
+
+        qcountEl.textContent = "Question " + (current + 1) + " of " + QUESTIONS.length;
+        trackEl.setAttribute("aria-valuenow", String(current));
+        fillEl.style.width = (current / QUESTIONS.length * 100) + "%";
+        questionEl.textContent = item.q;
+        feedbackEl.hidden = true;
+        nextBtn.hidden = true;
+        nextBtn.textContent = (current === QUESTIONS.length - 1) ? "See results" : "Next question";
+
+        optionsEl.innerHTML = "";
+        shuffledOptions.forEach(function (opt, idx) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option";
+          btn.setAttribute("data-value", opt);
+
+          var letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = LETTERS[idx];
+          var label = document.createElement("span");
+          label.textContent = opt;
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.setAttribute("aria-hidden", "true");
+
+          btn.appendChild(letter);
+          btn.appendChild(label);
+          btn.appendChild(mark);
+          btn.addEventListener("click", function () { answer(btn, opt); });
+          li.appendChild(btn);
+          optionsEl.appendChild(li);
+        });
+      }
+
+      function answer(btn, chosen) {
+        if (answered) return;
+        answered = true;
+        var item = QUESTIONS[current];
+        var isRight = chosen === item.correct;
+        if (isRight) {
+          score++;
+          scoreEl.textContent = String(score);
+        }
+
+        var buttons = optionsEl.querySelectorAll(".option");
+        buttons.forEach(function (b) {
+          b.disabled = true;
+          var val = b.getAttribute("data-value");
+          var mark = b.querySelector(".mark");
+          if (val === item.correct) {
+            b.classList.add("is-correct");
+            mark.textContent = "✓";
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+            mark.textContent = "✗";
+          }
+        });
+
+        verdictEl.textContent = isRight ? "Correct!" : "Not quite — the correct answer is highlighted above.";
+        verdictEl.className = "verdict " + (isRight ? "good" : "bad");
+        explanationEl.textContent = item.explanation;
+        feedbackEl.hidden = false;
+        nextBtn.hidden = false;
+        nextBtn.focus();
+      }
+
+      function next() {
+        if (current === QUESTIONS.length - 1) {
+          showResults();
+        } else {
+          current++;
+          showQuestion();
+          questionEl.setAttribute("tabindex", "-1");
+          questionEl.focus({ preventScroll: false });
+        }
+      }
+
+      function messageFor(s) {
+        if (s === 10) return "A perfect score. You know the Standard Model inside out, from the electron's 0.511 MeV to the top quark's 172.57 GeV.";
+        if (s >= 8) return "Excellent work. You have a firm grip on the particles and forces, with only a slip or two.";
+        if (s >= 6) return "A solid score. A few particles tripped you up, but the core of the model is in place.";
+        if (s >= 4) return "A fair start. A few particles are still fuzzy, so run it back and try to beat this score.";
+        return "The Standard Model takes some getting used to. Read through the explanations and have another go.";
+      }
+
+      function showResults() {
+        quizView.hidden = true;
+        resultsView.hidden = false;
+        finalScoreEl.textContent = String(score);
+        finalMessageEl.textContent = messageFor(score);
+        againBtn.focus();
+      }
+
+      nextBtn.addEventListener("click", next);
+      againBtn.addEventListener("click", startQuiz);
+
+      startQuiz();
+    </script>
+  </body>
+</html>

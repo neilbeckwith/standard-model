@@ -10,6 +10,7 @@ comparison.
 - `index.html` — page structure and content sections
 - `app.js` — particle data (PDG 2024 values) and all interactivity
 - `styles.css` — dark, responsive styling
+- `quiz.html` — ten-question quiz on the Standard Model particles (same PDG 2024 values)
 - `README.md` — this file
 
 ## Features
