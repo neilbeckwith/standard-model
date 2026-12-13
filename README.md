@@ -5,6 +5,8 @@ physics: the 17 fundamental particles in the classic table layout, the forces
 they feel, composite particles, decay examples, and a logarithmic mass
 comparison.
 
+**Live site:** [neilbeckwith.github.io/standard-model](https://neilbeckwith.github.io/standard-model/)
+
 ## Files
 
 - `index.html` — page structure and content sections
