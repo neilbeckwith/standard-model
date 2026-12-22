@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,6 +7,7 @@
     <link rel="icon" href="data:," />
     <title>Standard Model Quiz</title>
     <meta name="description" content="Ten-question quiz on the Standard Model of particle physics: fermions, bosons, forces and decays, using PDG 2024 values.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://quiz-gateway.neil-hm-beckwith.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'">
     <style>
       :root {
         --bg: #0a0d16;
@@ -34,200 +35,134 @@
         line-height: 1.5;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      .wrap {
-        max-width: 640px;
-        margin: 0 auto;
-        padding: 28px 18px 48px;
-      }
-      h1 {
-        font-size: 1.65rem;
-        line-height: 1.2;
-        margin: 0 0 6px;
-        letter-spacing: -0.01em;
-      }
-      .lede {
+      .wrap { max-width: 640px; margin: 0 auto; padding: 28px 18px 48px; }
+      h1 { font-size: 1.65rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+      .lede { color: var(--muted); margin: 0 0 18px; font-size: 1rem; }
+      .counts {
+        display: inline-block;
+        margin: 0 0 22px;
+        padding: 8px 14px;
+        border: 1px solid var(--panel-edge);
+        border-radius: 99px;
+        background: var(--panel);
         color: var(--muted);
-        margin: 0 0 26px;
-        font-size: 1rem;
+        font-size: 0.92rem;
+        font-variant-numeric: tabular-nums;
       }
-
-      /* Status row: progress + score */
+      .counts strong { color: var(--ink); font-weight: 650; }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--panel-edge);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+      .panel h2 { margin: 0 0 8px; font-size: 1.25rem; }
+      .panel p { color: #cdd5e8; margin: 0 0 8px; }
+      .turnstile-slot { min-height: 65px; margin: 18px 0; }
+      .status-line { color: var(--muted); margin: 12px 0 0; }
+      .status-line.error { color: var(--bad); font-weight: 650; }
       .status {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 12px;
-        margin-bottom: 10px;
-        font-size: 0.95rem;
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 12px; margin-bottom: 10px; font-size: 0.95rem;
       }
       .status .qcount { color: var(--muted); font-variant-numeric: tabular-nums; }
       .status .score { font-weight: 700; font-variant-numeric: tabular-nums; }
       .status .score span { color: var(--accent); }
+      .topic { color: var(--muted); font-size: 0.9rem; margin: 0 0 6px; }
       .track {
-        height: 8px;
-        border-radius: 99px;
-        background: var(--panel-edge);
-        overflow: hidden;
-        margin-bottom: 26px;
+        height: 8px; border-radius: 99px; background: var(--panel-edge);
+        overflow: hidden; margin-bottom: 26px;
       }
       .track .fill {
-        height: 100%;
-        width: 0%;
-        background: var(--accent);
-        border-radius: 99px;
-        transition: width 0.35s ease;
+        height: 100%; width: 0%; background: var(--accent);
+        border-radius: 99px; transition: width 0.35s ease;
       }
-      @media (prefers-reduced-motion: reduce) {
-        .track .fill { transition: none; }
-      }
-
-      .question {
-        font-size: 1.3rem;
-        font-weight: 650;
-        line-height: 1.35;
-        margin: 0 0 20px;
-      }
-      .options {
-        display: grid;
-        gap: 12px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
+      @media (prefers-reduced-motion: reduce) { .track .fill { transition: none; } }
+      .question { font-size: 1.3rem; font-weight: 650; line-height: 1.35; margin: 0 0 20px; }
+      .options { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
       .option {
-        width: 100%;
-        min-height: 58px;
-        text-align: left;
-        font: inherit;
-        font-size: 1.05rem;
-        color: var(--ink);
-        background: var(--option-bg);
-        border: 2px solid var(--panel-edge);
-        border-radius: var(--radius);
-        padding: 14px 16px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        -webkit-tap-highlight-color: transparent;
+        width: 100%; min-height: 58px; text-align: left; font: inherit;
+        font-size: 1.05rem; color: var(--ink); background: var(--option-bg);
+        border: 2px solid var(--panel-edge); border-radius: var(--radius);
+        padding: 14px 16px; cursor: pointer; display: flex; align-items: center;
+        gap: 12px; -webkit-tap-highlight-color: transparent;
       }
       .option .letter {
-        flex: 0 0 auto;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        border: 1.5px solid var(--panel-edge);
-        color: var(--muted);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.85rem;
-        font-weight: 700;
+        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+        border: 1.5px solid var(--panel-edge); color: var(--muted);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.85rem; font-weight: 700;
       }
       .option:not(:disabled):hover { background: var(--option-hover); border-color: #39466a; }
-      .option:not(:disabled):focus-visible,
-      .btn:focus-visible, a.explore:focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 2px;
+      .option:not(:disabled):focus-visible, .btn:focus-visible, a.explore:focus-visible {
+        outline: 3px solid var(--accent); outline-offset: 2px;
       }
       .option:disabled { cursor: default; opacity: 0.55; }
-      .option.is-correct {
-        opacity: 1;
-        border-color: var(--good);
-        background: var(--good-bg);
-      }
+      .option.is-correct { opacity: 1; border-color: var(--good); background: var(--good-bg); }
       .option.is-correct .letter { border-color: var(--good); color: var(--good); }
-      .option.is-wrong {
-        opacity: 1;
-        border-color: var(--bad);
-        background: var(--bad-bg);
-      }
+      .option.is-wrong { opacity: 1; border-color: var(--bad); background: var(--bad-bg); }
       .option.is-wrong .letter { border-color: var(--bad); color: var(--bad); }
-      .option .mark {
-        margin-left: auto;
-        flex: 0 0 auto;
-        font-weight: 800;
-        font-size: 1.1rem;
-      }
+      .option .mark { margin-left: auto; flex: 0 0 auto; font-weight: 800; font-size: 1.1rem; }
       .option.is-correct .mark { color: var(--good); }
       .option.is-wrong .mark { color: var(--bad); }
-
       .feedback {
-        margin-top: 20px;
-        border-radius: var(--radius);
-        padding: 16px 18px;
-        background: var(--panel);
-        border: 1px solid var(--panel-edge);
+        margin-top: 20px; border-radius: var(--radius); padding: 16px 18px;
+        background: var(--panel); border: 1px solid var(--panel-edge);
       }
       .feedback .verdict { font-weight: 750; margin: 0 0 4px; font-size: 1.05rem; }
       .feedback .verdict.good { color: var(--good); }
       .feedback .verdict.bad { color: var(--bad); }
       .feedback p.expl { margin: 0; color: #cdd5e8; }
       [hidden] { display: none !important; }
-
       .actions { margin-top: 22px; }
       .btn {
-        width: 100%;
-        min-height: 56px;
-        font: inherit;
-        font-size: 1.05rem;
-        font-weight: 700;
-        border: none;
-        border-radius: var(--radius);
-        background: var(--accent);
-        color: var(--accent-ink);
-        padding: 14px 20px;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
+        width: 100%; min-height: 56px; font: inherit; font-size: 1.05rem;
+        font-weight: 700; border: none; border-radius: var(--radius);
+        background: var(--accent); color: var(--accent-ink);
+        padding: 14px 20px; cursor: pointer; -webkit-tap-highlight-color: transparent;
       }
+      .btn:disabled { opacity: 0.55; cursor: default; }
       .btn:active { transform: translateY(1px); }
-      @media (prefers-reduced-motion: reduce) {
-        .btn:active { transform: none; }
-      }
-
-      /* Results */
+      @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
       .results { text-align: center; padding-top: 18px; }
       .results .big-score {
-        font-size: 4.2rem;
-        font-weight: 800;
-        line-height: 1;
-        margin: 10px 0 4px;
+        font-size: 4.2rem; font-weight: 800; line-height: 1; margin: 10px 0 4px;
         font-variant-numeric: tabular-nums;
       }
       .results .big-score small { font-size: 1.6rem; color: var(--muted); font-weight: 600; }
       .results .out-of { color: var(--muted); margin: 0 0 14px; }
-      .results .message { font-size: 1.15rem; margin: 0 auto 30px; max-width: 42ch; }
+      .results .message { font-size: 1.15rem; margin: 0 auto 22px; max-width: 42ch; }
       .results .actions { display: grid; gap: 14px; max-width: 420px; margin: 0 auto; }
       a.explore {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 56px;
-        padding: 14px 20px;
-        border-radius: var(--radius);
-        border: 2px solid var(--panel-edge);
-        color: var(--ink);
-        text-decoration: none;
-        font-weight: 650;
-        font-size: 1.05rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 56px; padding: 14px 20px; border-radius: var(--radius);
+        border: 2px solid var(--panel-edge); color: var(--ink);
+        text-decoration: none; font-weight: 650; font-size: 1.05rem;
         background: var(--panel);
       }
       a.explore:hover { border-color: #39466a; background: var(--option-hover); }
-      .footer-note {
-        margin-top: 34px;
-        color: var(--muted);
-        font-size: 0.85rem;
-        text-align: center;
-      }
+      .footer-note { margin-top: 34px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+      @media (max-width: 480px) { .wrap { padding: 20px 14px 40px; } .panel { padding: 16px; } }
     </style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   </head>
   <body>
     <main class="wrap">
       <h1>Standard Model Quiz</h1>
-      <p class="lede">Ten questions on the particles and forces of the Standard Model. Values from PDG 2024.</p>
+      <p class="lede">Ten questions on the particles and forces of the Standard Model. Values from PDG 2024. Questions arrive one at a time from the shared quiz gateway, grading uses server session state, and the first pick locks.</p>
+      <p class="counts" id="intro-counts" hidden></p>
+
+      <!-- Intro view -->
+      <section id="intro-view" class="panel" aria-label="Start the quiz">
+        <h2>Start the quiz</h2>
+        <p>Cloudflare Turnstile runs the human check. The gateway stores a hashed session record during play, plus aggregate attempt and completion totals.</p>
+        <div class="turnstile-slot" id="startTurnstile"></div>
+        <button class="btn" id="start-btn" type="button" disabled>Start quiz</button>
+        <p class="status-line" id="start-status" role="status" aria-live="polite">Running the human check…</p>
+      </section>
 
       <!-- Quiz view -->
-      <section id="quiz-view" aria-label="Quiz">
+      <section id="quiz-view" aria-label="Quiz" hidden>
         <div class="status">
           <span class="qcount" id="qcount">Question 1 of 10</span>
           <span class="score">Score: <span id="score">0</span></span>
@@ -235,15 +170,13 @@
         <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="track">
           <div class="fill" id="fill"></div>
         </div>
-
+        <p class="topic" id="topic"></p>
         <h2 class="question" id="question-text"></h2>
         <ul class="options" id="options"></ul>
-
         <div class="feedback" id="feedback" hidden aria-live="polite">
           <p class="verdict" id="verdict"></p>
           <p class="expl" id="explanation"></p>
         </div>
-
         <div class="actions">
           <button class="btn" id="next-btn" type="button" hidden>Next question</button>
         </div>
@@ -254,199 +187,205 @@
         <p class="out-of" style="margin:0;">Final score</p>
         <p class="big-score"><span id="final-score">0</span><small> / 10</small></p>
         <p class="message" id="final-message"></p>
+        <p class="counts" id="results-counts" hidden></p>
         <div class="actions">
           <button class="btn" id="again-btn" type="button">Play again</button>
           <a class="explore" href="https://neilbeckwith.github.io/standard-model/" target="_blank" rel="noopener">Explore the full particle table</a>
         </div>
       </section>
 
-      <p class="footer-note">Answer options are shuffled each time you play.</p>
+      <p class="footer-note">Answer options are shuffled each time you play. Standard Model Quiz build 2026-12-22.1</p>
     </main>
 
     <script>
-      var QUESTIONS = [
-        {
-          q: "Which is the heaviest fundamental particle?",
-          options: ["Higgs boson (125.20 GeV)", "Top quark (172.57 GeV)", "Z boson (91.1876 GeV)", "Bottom quark (4.18 GeV)"],
-          correct: "Top quark (172.57 GeV)",
-          explanation: "The top quark, at 172.57 GeV, is about as massive as a tungsten atom and heavier than the Higgs boson at 125.20 GeV."
-        },
-        {
-          q: "What quarks make up a proton?",
-          options: ["up, up, down", "up, down, down", "up, up, strange", "down, down, up"],
-          correct: "up, up, down",
-          explanation: "A proton is two up quarks (+2/3 each) and one down quark (-1/3), giving a total charge of +1."
-        },
-        {
-          q: "Which particle carries the strong force?",
-          options: ["Photon", "Gluon", "W boson", "Higgs boson"],
-          correct: "Gluon",
-          explanation: "Gluons carry the strong force between quarks. The photon carries electromagnetism, the W and Z carry the weak force."
-        },
-        {
-          q: "Which particle has spin 0?",
-          options: ["Photon", "Electron", "Higgs boson", "Z boson"],
-          correct: "Higgs boson",
-          explanation: "The Higgs is the only spin-0 particle in the Standard Model. Photons and the W and Z have spin 1, fermions have spin 1/2."
-        },
-        {
-          q: "Which lepton was discovered first?",
-          options: ["Electron (1897)", "Muon (1936)", "Tau (1975)", "Tau neutrino (2000)"],
-          correct: "Electron (1897)",
-          explanation: "J. J. Thomson discovered the electron in 1897 in cathode rays, decades before the muon turned up in cosmic rays in 1936."
-        },
-        {
-          q: "What is the electric charge of a down quark?",
-          options: ["+2/3", "-1/3", "-1", "0"],
-          correct: "-1/3",
-          explanation: "Down-type quarks (down, strange, bottom) carry -1/3; up-type quarks (up, charm, top) carry +2/3."
-        },
-        {
-          q: "Which of these is its own antiparticle?",
-          options: ["Electron", "Photon", "Muon", "Up quark"],
-          correct: "Photon",
-          explanation: "The photon is its own antiparticle. The electron's antiparticle is the positron, the muon's is the anti-muon."
-        },
-        {
-          q: "Which force does the photon feel?",
-          options: ["Strong", "Electromagnetic", "Weak", "None, it carries the electromagnetic force but feels none"],
-          correct: "None, it carries the electromagnetic force but feels none",
-          explanation: "The photon carries the electromagnetic force but is electrically neutral, so it feels no force itself."
-        },
-        {
-          q: "What is the mass of the electron?",
-          options: ["0.511 MeV", "105.66 MeV", "1.27 GeV", "0.511 GeV"],
-          correct: "0.511 MeV",
-          explanation: "The electron is 0.511 MeV. 105.66 MeV is the muon, about 200 times heavier."
-        },
-        {
-          q: "Which quark was discovered in 1974 as the J/psi particle?",
-          options: ["Charm quark", "Strange quark", "Bottom quark", "Top quark"],
-          correct: "Charm quark",
-          explanation: "The J/psi meson, found at SLAC and Brookhaven in 1974, revealed the charm quark and confirmed the quark model."
-        }
-      ];
-
+      "use strict";
+      var GATEWAY = "https://quiz-gateway.neil-hm-beckwith.workers.dev";
+      var SITEKEY = "0x4AAAAAAG51sYSUW2Xxl8p5";
+      var APP = "standard_model";
       var LETTERS = ["A", "B", "C", "D"];
-      var current = 0;
-      var score = 0;
-      var answered = false;
-      var shuffledOptions = [];
+      var state = { sessionToken: null, question: null, nextQuestion: null, score: 0, total: 10, busy: false, complete: false };
+      var startToken = null;
+      var startWidget = null;
 
-      var quizView = document.getElementById("quiz-view");
-      var resultsView = document.getElementById("results-view");
-      var qcountEl = document.getElementById("qcount");
-      var scoreEl = document.getElementById("score");
-      var trackEl = document.getElementById("track");
-      var fillEl = document.getElementById("fill");
-      var questionEl = document.getElementById("question-text");
-      var optionsEl = document.getElementById("options");
-      var feedbackEl = document.getElementById("feedback");
-      var verdictEl = document.getElementById("verdict");
-      var explanationEl = document.getElementById("explanation");
-      var nextBtn = document.getElementById("next-btn");
-      var againBtn = document.getElementById("again-btn");
-      var finalScoreEl = document.getElementById("final-score");
-      var finalMessageEl = document.getElementById("final-message");
+      function $(id) { return document.getElementById(id); }
+      var introView = $("intro-view"), quizView = $("quiz-view"), resultsView = $("results-view");
 
-      function shuffle(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var t = a[i]; a[i] = a[j]; a[j] = t;
-        }
-        return a;
+      function setStartStatus(text, error) {
+        var el = $("start-status");
+        el.textContent = text;
+        el.className = "status-line" + (error ? " error" : "");
+      }
+      function refreshStart() { $("start-btn").disabled = !startToken || state.busy; }
+
+      function countsText(counts) {
+        if (!counts) return "";
+        var a = counts.attemptsStarted, c = counts.quizzesCompleted;
+        return "All visitors, running total: " + a + (a === 1 ? " attempt" : " attempts") +
+          " started · " + c + (c === 1 ? " quiz" : " quizzes") + " completed";
+      }
+      function renderCounts(counts) {
+        var text = countsText(counts);
+        if (!text) return;
+        ["intro-counts", "results-counts"].forEach(function (id) {
+          $(id).textContent = text;
+          $(id).hidden = false;
+        });
+      }
+      function fetchCounts() {
+        fetch(GATEWAY + "/api/quiz/counts?app=" + APP)
+          .then(function (res) { return res.json(); })
+          .then(function (data) { if (data && data.ok) renderCounts(data.counts); })
+          .catch(function () { /* counts chip stays hidden; quiz still runs */ });
       }
 
-      function startQuiz() {
-        current = 0;
-        score = 0;
-        scoreEl.textContent = "0";
+      function renderWidget() {
+        if (!window.turnstile) return false;
+        if (startWidget === null) {
+          startWidget = turnstile.render("#startTurnstile", {
+            sitekey: SITEKEY,
+            action: APP + "_start",
+            theme: "dark",
+            callback: function (t) {
+              startToken = t;
+              setStartStatus("Human check passed. Ready when you are.");
+              refreshStart();
+            },
+            "expired-callback": function () {
+              startToken = null;
+              setStartStatus("The human check expired. It is running again.");
+              refreshStart();
+            },
+            "error-callback": function () {
+              startToken = null;
+              setStartStatus("The human check could not load. Check your connection and reload.", true);
+              refreshStart();
+            }
+          });
+        }
+        return true;
+      }
+      function resetWidget() {
+        startToken = null;
+        if (window.turnstile && startWidget !== null) turnstile.reset(startWidget);
+        refreshStart();
+      }
+
+      function api(path, payload) {
+        var headers = { "Content-Type": "application/json" };
+        if (state.sessionToken) headers.Authorization = "Bearer " + state.sessionToken;
+        return fetch(GATEWAY + path, { method: "POST", headers: headers, body: JSON.stringify(payload) })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.message || ("Quiz gateway returned " + res.status + "."));
+              return data;
+            });
+          });
+      }
+
+      function renderQuestion(question) {
+        state.question = question;
+        state.nextQuestion = null;
+        introView.hidden = true;
+        $("intro-counts").hidden = true;
         resultsView.hidden = true;
         quizView.hidden = false;
-        showQuestion();
-      }
-
-      function showQuestion() {
-        answered = false;
-        var item = QUESTIONS[current];
-        shuffledOptions = shuffle(item.options);
-
-        qcountEl.textContent = "Question " + (current + 1) + " of " + QUESTIONS.length;
-        trackEl.setAttribute("aria-valuenow", String(current));
-        fillEl.style.width = (current / QUESTIONS.length * 100) + "%";
-        questionEl.textContent = item.q;
-        feedbackEl.hidden = true;
-        nextBtn.hidden = true;
-        nextBtn.textContent = (current === QUESTIONS.length - 1) ? "See results" : "Next question";
-
+        $("qcount").textContent = "Question " + (question.index + 1) + " of " + question.total;
+        $("score").textContent = String(state.score);
+        $("track").setAttribute("aria-valuemax", String(question.total));
+        $("track").setAttribute("aria-valuenow", String(question.index));
+        $("fill").style.width = (question.index / question.total * 100) + "%";
+        $("topic").textContent = question.topic || "";
+        $("question-text").textContent = question.q;
+        $("feedback").hidden = true;
+        $("next-btn").hidden = true;
+        var optionsEl = $("options");
         optionsEl.innerHTML = "";
-        shuffledOptions.forEach(function (opt, idx) {
+        question.options.forEach(function (text, idx) {
           var li = document.createElement("li");
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "option";
-          btn.setAttribute("data-value", opt);
-
           var letter = document.createElement("span");
           letter.className = "letter";
           letter.textContent = LETTERS[idx];
           var label = document.createElement("span");
-          label.textContent = opt;
+          label.textContent = text;
           var mark = document.createElement("span");
           mark.className = "mark";
           mark.setAttribute("aria-hidden", "true");
-
           btn.appendChild(letter);
           btn.appendChild(label);
           btn.appendChild(mark);
-          btn.addEventListener("click", function () { answer(btn, opt); });
+          btn.addEventListener("click", function () { answer(idx); });
           li.appendChild(btn);
           optionsEl.appendChild(li);
         });
       }
 
-      function answer(btn, chosen) {
-        if (answered) return;
-        answered = true;
-        var item = QUESTIONS[current];
-        var isRight = chosen === item.correct;
-        if (isRight) {
-          score++;
-          scoreEl.textContent = String(score);
-        }
-
-        var buttons = optionsEl.querySelectorAll(".option");
-        buttons.forEach(function (b) {
-          b.disabled = true;
-          var val = b.getAttribute("data-value");
-          var mark = b.querySelector(".mark");
-          if (val === item.correct) {
-            b.classList.add("is-correct");
-            mark.textContent = "✓";
-          } else if (b === btn) {
-            b.classList.add("is-wrong");
-            mark.textContent = "✗";
-          }
-        });
-
-        verdictEl.textContent = isRight ? "Correct!" : "Not quite — the correct answer is highlighted above.";
-        verdictEl.className = "verdict " + (isRight ? "good" : "bad");
-        explanationEl.textContent = item.explanation;
-        feedbackEl.hidden = false;
-        nextBtn.hidden = false;
-        nextBtn.focus();
+      function startQuiz() {
+        if (!startToken || state.busy) return;
+        state.busy = true;
+        refreshStart();
+        setStartStatus("Starting…");
+        api("/api/quiz/start", { app: APP, turnstileToken: startToken })
+          .then(function (data) {
+            state.sessionToken = data.sessionToken;
+            state.score = data.score;
+            state.total = data.total;
+            state.complete = false;
+            renderCounts(data.counts);
+            renderQuestion(data.question);
+          })
+          .catch(function (err) { setStartStatus(err.message, true); })
+          .finally(function () {
+            state.busy = false;
+            resetWidget();
+          });
       }
 
-      function next() {
-        if (current === QUESTIONS.length - 1) {
-          showResults();
-        } else {
-          current++;
-          showQuestion();
-          questionEl.setAttribute("tabindex", "-1");
-          questionEl.focus({ preventScroll: false });
-        }
+      function answer(optionIndex) {
+        if (state.busy || !state.question) return;
+        state.busy = true;
+        var buttons = $("options").querySelectorAll(".option");
+        buttons.forEach(function (b) { b.disabled = true; });
+        api("/api/quiz/answer", { questionIndex: state.question.index, optionIndex: optionIndex })
+          .then(function (data) {
+            state.score = data.score;
+            state.complete = data.complete;
+            state.nextQuestion = data.nextQuestion;
+            renderCounts(data.counts);
+            buttons.forEach(function (b, index) {
+              var mark = b.querySelector(".mark");
+              if (index === data.correctOptionIndex) {
+                b.classList.add("is-correct");
+                mark.textContent = "✓";
+              } else if (index === optionIndex) {
+                b.classList.add("is-wrong");
+                mark.textContent = "✗";
+              }
+            });
+            var verdict = $("verdict");
+            verdict.textContent = data.correct ? "Correct!" : "Answer: " + data.correctText + ".";
+            verdict.className = "verdict " + (data.correct ? "good" : "bad");
+            $("explanation").textContent = data.explain + (data.source ? " Source: " + data.source + "." : "");
+            $("feedback").hidden = false;
+            $("score").textContent = String(state.score);
+            $("fill").style.width = ((state.question.index + 1) / state.total * 100) + "%";
+            $("track").setAttribute("aria-valuenow", String(state.question.index + 1));
+            var nextBtn = $("next-btn");
+            nextBtn.textContent = data.complete ? "See results" : "Next question";
+            nextBtn.hidden = false;
+            nextBtn.focus();
+          })
+          .catch(function (err) {
+            var verdict = $("verdict");
+            verdict.textContent = err.message;
+            verdict.className = "verdict bad";
+            $("explanation").textContent = "";
+            $("feedback").hidden = false;
+            buttons.forEach(function (b) { b.disabled = false; });
+          })
+          .finally(function () { state.busy = false; });
       }
 
       function messageFor(s) {
@@ -460,15 +399,37 @@
       function showResults() {
         quizView.hidden = true;
         resultsView.hidden = false;
-        finalScoreEl.textContent = String(score);
-        finalMessageEl.textContent = messageFor(score);
-        againBtn.focus();
+        $("final-score").textContent = String(state.score);
+        $("final-message").textContent = messageFor(state.score);
+        $("again-btn").focus();
       }
 
-      nextBtn.addEventListener("click", next);
-      againBtn.addEventListener("click", startQuiz);
+      $("start-btn").addEventListener("click", startQuiz);
+      $("next-btn").addEventListener("click", function () {
+        if (state.complete) showResults();
+        else if (state.nextQuestion) renderQuestion(state.nextQuestion);
+      });
+      $("again-btn").addEventListener("click", function () {
+        state.sessionToken = null;
+        state.score = 0;
+        state.complete = false;
+        resultsView.hidden = true;
+        introView.hidden = false;
+        if ($("intro-counts").textContent) $("intro-counts").hidden = false;
+        setStartStatus("Running the human check…");
+        resetWidget();
+        fetchCounts();
+      });
 
-      startQuiz();
+      fetchCounts();
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (renderWidget() || tries > 50) {
+          clearInterval(timer);
+          if (!window.turnstile) setStartStatus("The human check could not load. Check your connection and reload.", true);
+        }
+      }, 200);
     </script>
   </body>
 </html>
