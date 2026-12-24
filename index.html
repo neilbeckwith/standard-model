@@ -6,8 +6,19 @@
 <title>The Standard Model of Particle Physics</title>
 <meta name="description" content="Interactive visualization of the Standard Model of particle physics: fermions, bosons, forces, composite particles, decays, and a logarithmic mass comparison.">
 <link rel="stylesheet" href="styles.css">
+<style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+:focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button{min-height:24px;min-width:24px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+input[type=range]{min-height:24px}
+.backlink{display:inline-block;padding:.35rem 0}
+a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
-<body>
+<body><a class="skip-link" href="#main">Skip to main content</a>
 <header>
   <h1>The Standard Model of Particle Physics</h1>
   <p class="subtitle">The seventeen fundamental particles, the three forces they feel, and how they fit together.
@@ -15,7 +26,7 @@
   <p class="subtitle"><a href="quiz.html">Take the quiz</a> — ten questions on the particles above.</p>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section class="controls" aria-label="Controls">
     <div class="control-group">
       <label for="search">Search</label>
