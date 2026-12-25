@@ -38,18 +38,6 @@
       .wrap { max-width: 640px; margin: 0 auto; padding: 28px 18px 48px; }
       h1 { font-size: 1.65rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
       .lede { color: var(--muted); margin: 0 0 18px; font-size: 1rem; }
-      .counts {
-        display: inline-block;
-        margin: 0 0 22px;
-        padding: 8px 14px;
-        border: 1px solid var(--panel-edge);
-        border-radius: 99px;
-        background: var(--panel);
-        color: var(--muted);
-        font-size: 0.92rem;
-        font-variant-numeric: tabular-nums;
-      }
-      .counts strong { color: var(--ink); font-weight: 650; }
       .panel {
         background: var(--panel);
         border: 1px solid var(--panel-edge);
@@ -161,7 +149,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
     <main id="main" tabindex="-1" class="wrap">
       <h1>Standard Model Quiz</h1>
       <p class="lede">Ten questions on the particles and forces of the Standard Model. Values from PDG 2024. Questions arrive one at a time from the shared quiz gateway, grading uses server session state, and the first pick locks.</p>
-      <p class="counts" id="intro-counts" hidden></p>
 
       <!-- Intro view -->
       <section id="intro-view" class="panel" aria-label="Start the quiz">
@@ -198,14 +185,13 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
         <p class="out-of" style="margin:0;">Final score</p>
         <p class="big-score"><span id="final-score">0</span><small> / 10</small></p>
         <p class="message" id="final-message"></p>
-        <p class="counts" id="results-counts" hidden></p>
         <div class="actions">
           <button class="btn" id="again-btn" type="button">Play again</button>
           <a class="explore" href="https://neilbeckwith.github.io/standard-model/" target="_blank" rel="noopener">Explore the full particle table</a>
         </div>
       </section>
 
-      <p class="footer-note">Answer options are shuffled each time you play. Standard Model Quiz build 2026-12-22.1</p>
+      <p class="footer-note">Answer options are shuffled each time you play. Standard Model Quiz build 2026-12-25.1</p>
     </main>
 
     <script>
@@ -227,27 +213,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
         el.className = "status-line" + (error ? " error" : "");
       }
       function refreshStart() { $("start-btn").disabled = !startToken || state.busy; }
-
-      function countsText(counts) {
-        if (!counts) return "";
-        var a = counts.attemptsStarted, c = counts.quizzesCompleted;
-        return "All visitors, running total: " + a + (a === 1 ? " attempt" : " attempts") +
-          " started · " + c + (c === 1 ? " quiz" : " quizzes") + " completed";
-      }
-      function renderCounts(counts) {
-        var text = countsText(counts);
-        if (!text) return;
-        ["intro-counts", "results-counts"].forEach(function (id) {
-          $(id).textContent = text;
-          $(id).hidden = false;
-        });
-      }
-      function fetchCounts() {
-        fetch(GATEWAY + "/api/quiz/counts?app=" + APP)
-          .then(function (res) { return res.json(); })
-          .then(function (data) { if (data && data.ok) renderCounts(data.counts); })
-          .catch(function () { /* counts chip stays hidden; quiz still runs */ });
-      }
 
       function renderWidget() {
         if (!window.turnstile) return false;
@@ -297,7 +262,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
         state.question = question;
         state.nextQuestion = null;
         introView.hidden = true;
-        $("intro-counts").hidden = true;
         resultsView.hidden = true;
         quizView.hidden = false;
         $("qcount").textContent = "Question " + (question.index + 1) + " of " + question.total;
@@ -344,7 +308,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
             state.score = data.score;
             state.total = data.total;
             state.complete = false;
-            renderCounts(data.counts);
             renderQuestion(data.question);
           })
           .catch(function (err) { setStartStatus(err.message, true); })
@@ -364,7 +327,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
             state.score = data.score;
             state.complete = data.complete;
             state.nextQuestion = data.nextQuestion;
-            renderCounts(data.counts);
             buttons.forEach(function (b, index) {
               var mark = b.querySelector(".mark");
               if (index === data.correctOptionIndex) {
@@ -426,13 +388,10 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
         state.complete = false;
         resultsView.hidden = true;
         introView.hidden = false;
-        if ($("intro-counts").textContent) $("intro-counts").hidden = false;
         setStartStatus("Running the human check…");
         resetWidget();
-        fetchCounts();
       });
 
-      fetchCounts();
       var tries = 0;
       var timer = setInterval(function () {
         tries++;
