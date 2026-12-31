@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* nb-theme: white by default; Night mode is opt-in and remembered. */
+(function(){try{var t=localStorage.getItem('nb-theme');document.documentElement.dataset.theme=(t==='night')?'night':'light';}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Standard Model of Particle Physics</title>
 <meta name="description" content="Interactive visualization of the Standard Model of particle physics: fermions, bosons, forces, composite particles, decays, and a logarithmic mass comparison.">
@@ -17,8 +20,26 @@ input[type=range]{min-height:24px}
 a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="nb-theme-style">
+/* nb-theme: white default on first visit; Night mode toggle (persisted as nb-theme). */
+html{color-scheme:light}
+html[data-theme="night"]{color-scheme:dark}
+.nb-theme-bar{display:flex;justify-content:flex-end;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:10px 16px 0}
+html .nb-theme-bar .nb-theme-toggle{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #64748b;background:#ffffff;color:#111827;font:inherit;font-weight:600;cursor:pointer}
+html[data-theme="night"] .nb-theme-bar .nb-theme-toggle{background:#1e293b;color:#f8fafc;border-color:#94a3b8}
+html .nb-theme-bar .nb-theme-toggle:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+
+.nb-theme-bar{max-width:1080px}
+html[data-theme="light"]{--bg:#ffffff;--surface:#ffffff;--surface-2:#f1f5f9;--border:#cbd5e1;--text:#172033;--muted:#475569;--quark:#b45309;--quark-bg:#fef3c7;--lepton:#047857;--lepton-bg:#d1fae5;--boson:#6d28d9;--boson-bg:#ede9fe;--accent:#0369a1}
+html[data-theme="night"]{--bg:#0e1218;--surface:#171d28;--surface-2:#1f2735;--border:#2c3648;--text:#e8ecf1;--muted:#9aa7b8;--quark:#e8a33d;--quark-bg:#3a2a12;--lepton:#3fb68b;--lepton-bg:#12291f;--boson:#9a7ee8;--boson-bg:#241d3d;--accent:#5ea8e8}
+html[data-theme="light"] body{background:#ffffff}
+html[data-theme="light"] button.active{color:#ffffff}
+html[data-theme="night"] button.active{color:#08131f}
+</style>
 </head>
 <body><a class="skip-link" href="#main">Skip to main content</a>
+<div class="nb-theme-bar"><button type="button" class="nb-theme-toggle" aria-pressed="false">Night mode</button></div>
+<script>(function(){var b=document.querySelector('.nb-theme-toggle');if(!b)return;function s(){b.setAttribute('aria-pressed',document.documentElement.dataset.theme==='night'?'true':'false');}s();b.addEventListener('click',function(){var n=document.documentElement.dataset.theme!=='night';document.documentElement.dataset.theme=n?'night':'light';try{localStorage.setItem('nb-theme',n?'night':'light');}catch(e){}s();});})();</script>
 <header>
   <h1>The Standard Model of Particle Physics</h1>
   <p class="subtitle">The seventeen fundamental particles, the three forces they feel, and how they fit together.
